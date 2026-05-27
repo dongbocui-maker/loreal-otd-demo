@@ -1,0 +1,14 @@
+[client]
+showSidebarNavigation = false
+toolbarMode = "minimal"
+
+[server]
+runOnSave = false
+
+[theme]
+base = "dark"
+primaryColor = "#FF6B35"
+backgroundColor = "#0A1633"
+secondaryBackgroundColor = "#162847"
+textColor = "#FFFFFF"
+font = "sans serif"
