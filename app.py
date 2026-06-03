@@ -21,9 +21,9 @@ st.markdown(
     """
     <div class="ct-header">
       <div class="ct-header-left">
-        <div>
-          <div class="ct-subtitle">Accenture × L'Oréal China</div>
-          <div class="ct-title">Control Tower</div>
+        <div class="ct-brand">
+          <div class="ct-subtitle">Accenture &times; L&rsquo;Or&eacute;al China</div>
+          <div class="ct-title">O2D Control Tower</div>
         </div>
         <div class="ct-nav">
           <div class="ct-nav-item active">OTD</div>
@@ -35,9 +35,8 @@ st.markdown(
         </div>
       </div>
       <div class="ct-user">
-        <span style="font-size:16px;">🔔</span>
         <div class="ct-user-avatar">JC</div>
-        <span>Jason Cui</span>
+        <span style="font-size:13px;color:#6b6b68;">Jason Cui</span>
       </div>
     </div>
     """,
@@ -48,39 +47,40 @@ st.markdown(
 st.markdown(
     """
     <div class="ct-page-banner">
-      <div class="ct-banner-title">动态知识库 × Agentic AI — OTD Demo</div>
+      <div class="ct-banner-title">Knowledge Graph &times; Agentic AI &mdash; OTD Demo</div>
       <div class="ct-banner-crumb">
-        L'OREAL CONTROL TOWER &nbsp;·&nbsp;
-        <b>Self-Evolving Knowledge Base</b> for trustworthy, traceable, auditable AI decisions
+        L&rsquo;OR&Eacute;AL CONTROL TOWER &nbsp;&middot;&nbsp;
+        <b>Self-Evolving Ontology</b> &nbsp;&middot;&nbsp;
+        Trustworthy &middot; Traceable &middot; Auditable AI Decisions
       </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# ── KPI strip (Control Tower vibe) ──────────────────────────────────
+# ── KPI strip ────────────────────────────────────────────────────────
 st.markdown(
     """
     <div class="kpi-grid">
       <div class="kpi-card warn">
         <div class="kpi-label">Pending Exceptions</div>
         <div class="kpi-value">128</div>
-        <div class="kpi-sub">▲ 12 vs yesterday · OTD scope</div>
+        <div class="kpi-sub">&#9650; 12 vs yesterday &middot; OTD scope</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Avg Resolution Time</div>
         <div class="kpi-value">42m</div>
-        <div class="kpi-sub kpi-trend-up">▼ 18% with AI assist</div>
+        <div class="kpi-sub kpi-trend-up">&#9660; 18% with AI assist</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">KB Rules Active</div>
+        <div class="kpi-label">Ontology Rules Active</div>
         <div class="kpi-value">347</div>
-        <div class="kpi-sub">v2.3.1 · 2 pending review</div>
+        <div class="kpi-sub">v2.3.1 &middot; 2 pending review</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Decision Traceability</div>
         <div class="kpi-value">100<span style="font-size:18px;">%</span></div>
-        <div class="kpi-sub kpi-trend-up">Every action → rule ID</div>
+        <div class="kpi-sub kpi-trend-up">Every action &#8594; rule ID</div>
       </div>
     </div>
     """,
@@ -88,7 +88,13 @@ st.markdown(
 )
 
 # ── Tabs ────────────────────────────────────────────────────────────
-tab1, tab2 = st.tabs(["🤖  AI 决策对比", "🔍  知识库自检"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "🤖  AI Decision Comparison",
+    "🔍  KB Health Check",
+    "📊  VSM Flow Diagram",
+    "📚  VSM Business Map",
+    "🏗️  KB Builder",
+])
 
 with tab1:
     import tabs.act1_decision as act1
@@ -97,3 +103,15 @@ with tab1:
 with tab2:
     import tabs.act2_healthcheck as act2
     act2.render()
+
+with tab3:
+    import tabs.act3_vsm_flow as act3
+    act3.render()
+
+with tab4:
+    import tabs.act4_vsm_overview as act4
+    act4.render()
+
+with tab5:
+    import tabs.act5_kb_builder as act5
+    act5.render()

@@ -3,6 +3,9 @@
 Hover on any node to see its ontology class, parent class, properties —
 this is what generalizes the demo case into a platform story (the audience
 understands that every node is an instance of a typed class, not just text).
+
+Style: mirrors the Ontology View in act5_kb_builder — light warm-white canvas,
+sage/lilac/olive bucket palette, DM Mono labels, dark tooltip.
 """
 
 import math
@@ -23,14 +26,19 @@ _NODE_POSITIONS = {
     "Shipment":     (4.2, -0.3),
 }
 
-# Color + size per node-kind (drives both fill color and legend grouping)
+# ── Colour system — mirrors Ontology View bucket palette ──────────────────────
+# fill / stroke match the leg-dot style in act5_kb_builder _render_ontology_view
 _KIND_STYLE = {
-    "Instance": {"color": "#5B8DEF", "radius": 0.22},
-    "Property": {"color": "#3B4F7A", "radius": 0.18},
-    "State":    {"color": "#FF6B35", "radius": 0.22},
-    "Rule":     {"color": "#4CAF50", "radius": 0.24},
-    "Event":    {"color": "#FFB300", "radius": 0.18},
+    "Instance": {"fill": "#D8E2D2", "stroke": "#4E6B45",  "radius": 0.22},  # sage   — PEOPLE
+    "Rule":     {"fill": "#DCD5E3", "stroke": "#8E7CA8",  "radius": 0.24},  # lilac  — ACTIONS
+    "State":    {"fill": "#E6DBC4", "stroke": "#8A7B4F",  "radius": 0.22},  # olive  — THINGS
+    "Property": {"fill": "#E8DFD0", "stroke": "#8a7055",  "radius": 0.18},  # sand
+    "Event":    {"fill": "#D9E0D8", "stroke": "#5a7055",  "radius": 0.18},  # sage-grey
 }
+
+# Active reasoning-path edge colour (matches Ontology View PEOPLE edge #7C9B6E)
+_EDGE_ACTIVE   = "#7C9B6E"
+_EDGE_INACTIVE = "#d0c8bc"
 
 # Display labels override (shorter than data summary)
 _DISPLAY_LABELS = {
@@ -55,8 +63,7 @@ _EDGES = [
 
 
 def _offset_endpoints(x0, y0, x1, y1, r_src, r_tgt):
-    """Shorten the edge so both endpoints sit on the node perimeter, not center.
-    Otherwise the arrowhead is buried inside a large node marker."""
+    """Shorten the edge so arrowhead lands on node perimeter, not center."""
     dx, dy = x1 - x0, y1 - y0
     length = math.sqrt(dx * dx + dy * dy)
     if length < 1e-6:
@@ -78,11 +85,13 @@ def _arrow_annotation(x0, y0, x1, y1, color, label, is_active):
         showarrow=True,
         arrowhead=3,
         arrowsize=1.4,
-        arrowwidth=2.8 if is_active else 1.2,
+        arrowwidth=2.2 if is_active else 1.0,
         arrowcolor=color,
         text=label,
-        font=dict(size=10, color="#FFFFFF" if is_active else "#A0AEC8"),
-        bgcolor="rgba(10,22,51,0.92)" if is_active else "rgba(22,40,71,0.85)",
+        font=dict(size=10,
+                  color="#1a1611" if is_active else "#9a8e82",
+                  family="'DM Mono', monospace"),
+        bgcolor="rgba(250,247,243,0.95)" if is_active else "rgba(250,247,243,0.80)",
         bordercolor=color,
         borderwidth=1,
         borderpad=3,
@@ -90,40 +99,49 @@ def _arrow_annotation(x0, y0, x1, y1, color, label, is_active):
 
 
 def _build_hover(nid: str) -> str:
-    """Compose a rich HTML tooltip that explains the ontology meaning of the node."""
+    """Rich HTML tooltip — dark bg #1a1611, warm-white text, matches Ontology View tooltip."""
     meta = ACT1_GRAPH_ONTOLOGY[nid]
     props_html = "<br>".join(
-        f"  · <span style='color:#FFB300;'>{k}</span> = <b>{v}</b>"
+        f"  · <span style='color:#8A7B4F;'>{k}</span> = <b>{v}</b>"
         for k, v in meta["properties"].items()
     )
     return (
-        f"<b style='font-size:13px;'>{meta['label_zh']}</b>"
-        f"<br><span style='color:#5B8DEF;'>kind</span>: "
-        f"<b style='color:#FFB300;'>{meta['kind']}</b>"
-        f"<br><span style='color:#5B8DEF;'>class</span>: "
-        f"<b>{meta['class']}</b>"
-        f"<br><span style='color:#5B8DEF;'>parent</span>: "
-        f"<i>{meta['parent']}</i>"
-        f"<br><br><span style='color:#A0AEC8;'>{meta['summary']}</span>"
-        f"<br><br><b style='color:#FFFFFF;'>properties</b><br>{props_html}"
+        f"<b style='font-size:13px;color:#ffffff;'>{meta['label_zh']}</b>"
+        f"<br><span style='color:#9a8e82;'>kind</span>: "
+        f"<b style='color:#D8E2D2;'>{meta['kind']}</b>"
+        f"<br><span style='color:#9a8e82;'>class</span>: "
+        f"<b style='color:#E6DBC4;'>{meta['class']}</b>"
+        f"<br><span style='color:#9a8e82;'>parent</span>: "
+        f"<i style='color:#9a8e82;'>{meta['parent']}</i>"
+        f"<br><br><span style='color:#7a7068;'>{meta['summary']}</span>"
+        f"<br><br><b style='color:#ffffff;'>properties</b><br>{props_html}"
     )
 
 
 def _render_kind_legend():
-    """Tiny chips that explain what each color means — required for the
-    'every node is a typed ontology instance' narrative."""
+    """Legend bar — same leg-dot style as Ontology View (fill + border circle, monospace label)."""
     chips = []
     for kind, style in _KIND_STYLE.items():
         chips.append(
             f"<span style='display:inline-flex; align-items:center; gap:6px; "
-            f"margin-right:14px; font-size:11px; color:var(--text-muted);'>"
-            f"<span style='width:10px; height:10px; border-radius:50%; "
-            f"background:{style['color']}; display:inline-block;'></span>"
-            f"<b style='color:var(--text-main);'>{kind}</b>"
+            f"margin-right:16px; font-size:11px; font-family:\"DM Mono\",monospace; "
+            f"font-weight:600; letter-spacing:0.06em; color:#5a5248;'>"
+            f"<span style='width:13px; height:13px; border-radius:50%; "
+            f"background:{style['fill']}; border:1.5px solid {style['stroke']}; "
+            f"display:inline-block;'></span>"
+            f"{kind}"
             f"</span>"
         )
     st.markdown(
-        "<div style='margin: 4px 0 10px 0;'>" + "".join(chips) + "</div>",
+        "<div style='padding:9px 0 10px 0; display:flex; align-items:center; "
+        "flex-wrap:wrap; gap:4px; border-bottom:1px solid #e2d9ce; margin-bottom:12px;'>"
+        + "".join(chips) +
+        "<span style='margin-left:auto; font-size:11px; color:#9a8e82; "
+        "font-style:italic; font-family:\"DM Mono\",monospace;'>"
+        "hover → 查看 <b style='color:#7C9B6E; font-style:normal;'>推理路径</b>"
+        "&nbsp;·&nbsp; 灰边 = 背景关系"
+        "</span>"
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -134,17 +152,6 @@ def render_knowledge_graph(highlight_path: bool = True, *, expanded: bool = True
         expanded=expanded,
     )
     with container:
-        st.markdown(
-            "<p style='color:var(--text-muted); font-size:12px; margin: 0 0 8px 0;'>"
-            "鼠标 hover 任意节点 → 查看 <b style='color:var(--accent-blue);'>类</b> · "
-            "<b style='color:var(--accent-blue);'>父类</b> · "
-            "<b style='color:var(--accent-blue);'>属性</b>。"
-            "<span style='color:var(--accent-orange);'>━━</span> 橙色边 = 本次推理路径"
-            "&nbsp;&nbsp;|&nbsp;&nbsp; "
-            "<span style='color:#6B7B99;'>━━</span> 灰色边 = 知识库其他关系"
-            "</p>",
-            unsafe_allow_html=True,
-        )
         _render_kind_legend()
 
         annotations = []
@@ -154,13 +161,14 @@ def render_knowledge_graph(highlight_path: bool = True, *, expanded: bool = True
             r_src = _KIND_STYLE[ACT1_GRAPH_ONTOLOGY[src]["kind"]]["radius"]
             r_tgt = _KIND_STYLE[ACT1_GRAPH_ONTOLOGY[tgt]["kind"]]["radius"]
             x0, y0, x1, y1 = _offset_endpoints(x0, y0, x1, y1, r_src, r_tgt)
-            color = "#FF6B35" if (is_active and highlight_path) else "#6B7B99"
+            color = _EDGE_ACTIVE if (is_active and highlight_path) else _EDGE_INACTIVE
             annotations.append(
                 _arrow_annotation(x0, y0, x1, y1, color, label,
                                   is_active and highlight_path)
             )
 
-        node_x, node_y, node_text, node_color, node_size, node_hover = [], [], [], [], [], []
+        node_x, node_y, node_text, node_fill, node_stroke, node_size, node_hover = \
+            [], [], [], [], [], [], []
         for nid in ACT1_GRAPH_ONTOLOGY:
             x, y = _NODE_POSITIONS[nid]
             kind = ACT1_GRAPH_ONTOLOGY[nid]["kind"]
@@ -168,7 +176,8 @@ def render_knowledge_graph(highlight_path: bool = True, *, expanded: bool = True
             node_x.append(x)
             node_y.append(y)
             node_text.append(_DISPLAY_LABELS[nid].replace("\n", "<br>"))
-            node_color.append(style["color"])
+            node_fill.append(style["fill"])
+            node_stroke.append(style["stroke"])
             node_size.append(style["radius"] * 320)
             node_hover.append(_build_hover(nid))
 
@@ -177,13 +186,14 @@ def render_knowledge_graph(highlight_path: bool = True, *, expanded: bool = True
             mode="markers+text",
             marker=dict(
                 size=node_size,
-                color=node_color,
-                line=dict(width=2, color="#0A1633"),
-                opacity=0.98,
+                color=node_fill,
+                line=dict(width=2, color=node_stroke),
+                opacity=0.96,
             ),
             text=node_text,
             textposition="middle center",
-            textfont=dict(color="#FFFFFF", size=11, family="Inter, Arial"),
+            textfont=dict(color="#1a1611", size=11,
+                          family="'DM Mono', 'JetBrains Mono', monospace"),
             hovertext=node_hover,
             hoverinfo="text",
         )
@@ -193,17 +203,22 @@ def render_knowledge_graph(highlight_path: bool = True, *, expanded: bool = True
             layout=go.Layout(
                 height=460,
                 margin=dict(l=20, r=20, t=20, b=20),
-                paper_bgcolor="#0A1633",
-                plot_bgcolor="#0A1633",
+                paper_bgcolor="#faf7f3",
+                plot_bgcolor="#ffffff",
                 showlegend=False,
                 annotations=annotations,
                 xaxis=dict(showgrid=False, zeroline=False, showticklabels=False,
                            range=[-0.4, 4.8]),
                 yaxis=dict(showgrid=False, zeroline=False, showticklabels=False,
                            range=[-0.9, 2.3]),
-                hoverlabel=dict(bgcolor="#162847", bordercolor="#FF6B35",
-                                font_size=12, font_color="#FFFFFF",
-                                align="left"),
+                hoverlabel=dict(
+                    bgcolor="#1a1611",
+                    bordercolor="#7C9B6E",
+                    font_size=12,
+                    font_color="#ffffff",
+                    font_family="DM Mono, monospace",
+                    align="left",
+                ),
             ),
         )
 

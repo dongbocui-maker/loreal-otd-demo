@@ -19,3 +19,7 @@ env/
 
 # Logs
 *.log
+
+# Generated PPTX outputs and data files
+slides/*.pptx
+slides/*_data.json
