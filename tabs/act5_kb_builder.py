@@ -842,7 +842,7 @@ def _scroll_to_top_if_step_changed(current_step: int):
 
 
 def _progress_bar(current_step: int):
-    steps = ["Upload", "Extract ABox", "Structure", "Define Tbox", "Export KB"]
+    steps = ["Upload Workflow", "Extract PAT", "Structure Relations", "Extract & Define Rules", "Export KB"]
     cols = st.columns(len(steps))
     for i, (col, label) in enumerate(zip(cols, steps)):
         step_num = i  # 0-indexed
@@ -904,11 +904,11 @@ def _render_design_principles():
         '<div class="kb-section-header">Design Principles — the framework behind this KB Builder</div>',
         unsafe_allow_html=True)
     st.caption(
-        "Read this before starting the wizard. It explains what we build, why, and how — "
-        "so the L'Oréal team and Accenture team share the same vocabulary."
+        "Read this before starting the wizard. "
+        "Understand what TBox and ABox are, how they relate, and why Agent only queries ABox."
     )
 
-    # ── 0. KB BUILDER WORKFLOW OVERVIEW ─────────────────────────────────────
+    # ── WORKFLOW OVERVIEW (unchanged) ────────────────────────────────────────
     st.markdown('<div class="kb-sub-header">The Builder Workflow — 5 steps from document to KB</div>',
                 unsafe_allow_html=True)
     st.markdown(
@@ -916,22 +916,22 @@ def _render_design_principles():
         <div class="kb-workflow-overview">
           <div class="kb-wf-step"><div class="kb-wf-num">0</div>
             <div class="kb-wf-title">Upload</div>
-            <div class="kb-wf-body">Drop in a VSM document (PPTX / MD / PDF). The builder parses workflow boxes & swimlanes.</div>
+            <div class="kb-wf-body">Drop in a VSM document (PPTX / MD / PDF). The builder parses workflow boxes &amp; swimlanes.</div>
           </div>
           <div class="kb-wf-arrow">→</div>
           <div class="kb-wf-step kb-wf-abox"><div class="kb-wf-num">1</div>
-            <div class="kb-wf-title">Extract ABox</div>
+            <div class="kb-wf-title">Extract PAT</div>
             <div class="kb-wf-body">Auto-detect PEOPLE / ACTIONS / THINGS — the <b>instances</b> in your KB.</div>
           </div>
           <div class="kb-wf-arrow">→</div>
           <div class="kb-wf-step kb-wf-abox"><div class="kb-wf-num">2</div>
-            <div class="kb-wf-title">Structure ABox</div>
+            <div class="kb-wf-title">Structure Relations</div>
             <div class="kb-wf-body">Group instances, infer workflow relations (performs / applies to / triggered by).</div>
           </div>
           <div class="kb-wf-arrow">→</div>
           <div class="kb-wf-step kb-wf-tbox"><div class="kb-wf-num">3</div>
-            <div class="kb-wf-title">Define TBox</div>
-            <div class="kb-wf-body">Add the <b>rules</b>: Business Rules · SHACL · OWL. This is where the intelligence lives.</div>
+            <div class="kb-wf-title">Extract &amp; Define Rules</div>
+            <div class="kb-wf-body">Define the <b>rules</b>: Business Rules · SHACL · OWL. This is where the intelligence lives.</div>
           </div>
           <div class="kb-wf-arrow">→</div>
           <div class="kb-wf-step kb-wf-export"><div class="kb-wf-num">4</div>
@@ -940,9 +940,9 @@ def _render_design_principles():
           </div>
         </div>
         <div class="kb-wf-legend">
-          <span class="kb-wf-leg kb-wf-leg-abox">ABox steps</span> &nbsp;build instances &nbsp;·&nbsp;
-          <span class="kb-wf-leg kb-wf-leg-tbox">TBox step</span> &nbsp;builds rules &nbsp;·&nbsp;
-          <span class="kb-wf-leg kb-wf-leg-export">Export</span> &nbsp;produces real KB files
+          <span class="kb-wf-leg kb-wf-leg-abox">Steps 1–2</span> &nbsp;build ABox instances &nbsp;·&nbsp;
+          <span class="kb-wf-leg kb-wf-leg-tbox">Step 3</span> &nbsp;defines TBox rules &nbsp;·&nbsp;
+          <span class="kb-wf-leg kb-wf-leg-export">Step 4</span> &nbsp;exports real KB files
         </div>
         """,
         unsafe_allow_html=True,
@@ -950,23 +950,208 @@ def _render_design_principles():
 
     st.markdown("---")
 
-    # ── PART A · ABOX ────────────────────────────────────────────────────────
+    # ── PART 1 · TBOX ────────────────────────────────────────────────────────
     st.markdown(
-        f"""<div class="kb-part-banner kb-part-abox">
-          <div class="kb-part-num">PART A</div>
-          <div class="kb-part-title">ABox — the <b>instances</b> in your knowledge base</div>
+        f"""<div class="kb-part-banner kb-part-tbox">
+          <div class="kb-part-num">PART 1 · TBox — Define the Schema First</div>
+          <div class="kb-part-title">Before any data enters the KB, you define what it <b>can be</b>, what's <b>valid</b>, and what <b>type</b> it is.</div>
           <div class="kb-part-sub">
-            Concrete things you can point at: this customer, that order, yesterday's credit check.
-            ABox is what shows up in the graph.
+            TBox is the empty spreadsheet with column headers — it defines structure, constraints and rules.
+            No data lives here. Think of it as the <b>traffic law handbook</b>: written once, enforced forever,
+            never shown on the map itself. Agent never reads TBox directly — but without it,
+            the KB has no intelligence.
           </div>
         </div>""",
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="kb-sub-header">A.1 · The 3 Buckets — every node fits exactly one</div>',
+    st.markdown('<div class="kb-sub-header">1.1 · The 3 Rule Layers — each answers a different question</div>',
                 unsafe_allow_html=True)
 
-    # 3-bucket definition cards
+    tbox_layers = [
+        {
+            "num": "01", "name": "BUSINESS RULES", "icon": "▸",
+            "color": "#c96442", "bg": "#fff5ef",
+            "question": "What should the agent DO?",
+            "format": "IF [condition] THEN [outcome]",
+            "example_id": "R_CREDIT_019",
+            "example": "WHEN creditState = PendingCash → escalate to Credit Manager (deadline: ship-time − 30 min)",
+            "writer": "Business stakeholders (KAM / Credit Team / Finance)",
+            "lives_in": "Neo4j :Rule nodes  ·  exported as <code>.cypher</code> + <code>.json</code>",
+            "when_runs": "Agent reads the rule when it hits a decision point in the workflow.",
+        },
+        {
+            "num": "02", "name": "SHACL CONSTRAINTS", "icon": "⚠",
+            "color": "#d4a853", "bg": "#fdf7e8",
+            "question": "Is this data even VALID?",
+            "format": "APPLIES TO [class] · MUST HAVE [property] · ELSE [error]",
+            "example_id": "SH_001",
+            "example": "Every SalesOrder must have creditState ∈ { Cleared, PendingCash, Blocked }",
+            "writer": "Ontology engineer (writes constraints once, KB enforces forever)",
+            "lives_in": "RDF Turtle file  ·  exported as <code>.ttl</code>",
+            "when_runs": "Automatically on every data write — invalid data never enters the KB.",
+        },
+        {
+            "num": "03", "name": "OWL INFERENCES", "icon": "◇",
+            "color": "#7C9B6E", "bg": "#eef2ec",
+            "question": "What TYPE of thing is this?",
+            "format": "ClassA ≡ ClassB ⊓ (property = value)",
+            "example_id": "OWL_001",
+            "example": "Any Customer with channel = 'KA' is automatically a KACustomer — no manual tagging",
+            "writer": "Ontology engineer (defines class once, KB infers membership)",
+            "lives_in": "RDF Turtle file  ·  exported as <code>.ttl</code>",
+            "when_runs": "Automatically on every data read — agent always sees the inferred type.",
+        },
+    ]
+
+    layer_cols = st.columns(3)
+    for col, L in zip(layer_cols, tbox_layers):
+        with col:
+            st.markdown(
+                f"""
+                <div class="kb-tbox-pp-card" style="border-top:4px solid {L['color']};background:{L['bg']};">
+                  <div class="kb-tbox-pp-head">
+                    <span class="kb-tbox-pp-icon" style="color:{L['color']};">{L['icon']}</span>
+                    <span class="kb-tbox-pp-num" style="color:{L['color']};">{L['num']}</span>
+                    <span class="kb-tbox-pp-name" style="color:{L['color']};">{L['name']}</span>
+                  </div>
+                  <div class="kb-tbox-pp-question">"{L['question']}"</div>
+                  <div class="kb-tbox-pp-row-label">FORMAT</div>
+                  <div class="kb-tbox-pp-format">{L['format']}</div>
+                  <div class="kb-tbox-pp-row-label">EXAMPLE &nbsp;<code>{L['example_id']}</code></div>
+                  <div class="kb-tbox-pp-example">{L['example']}</div>
+                  <div class="kb-tbox-pp-row-label">WRITTEN BY</div>
+                  <div class="kb-tbox-pp-meta">{L['writer']}</div>
+                  <div class="kb-tbox-pp-row-label">LIVES IN</div>
+                  <div class="kb-tbox-pp-meta">{L['lives_in']}</div>
+                  <div class="kb-tbox-pp-row-label">WHEN IT RUNS</div>
+                  <div class="kb-tbox-pp-meta">{L['when_runs']}</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+
+    # 1.2 — Execution order
+    st.markdown('<div class="kb-sub-header">1.2 · Execution Order — how the 3 layers fire together</div>',
+                unsafe_allow_html=True)
+    st.markdown(
+        f"""<div class="kb-tbox-flow">
+          <div class="kb-tbox-flow-step">
+            <div class="kb-tbox-flow-num" style="background:#d4a853;">1</div>
+            <div class="kb-tbox-flow-name">SHACL gate</div>
+            <div class="kb-tbox-flow-body">Data hits the KB. If it violates a shape, it's rejected — agent never even sees it.</div>
+          </div>
+          <div class="kb-tbox-flow-arrow">→</div>
+          <div class="kb-tbox-flow-step">
+            <div class="kb-tbox-flow-num" style="background:#7C9B6E;">2</div>
+            <div class="kb-tbox-flow-name">OWL classify</div>
+            <div class="kb-tbox-flow-body">Reasoner runs. New facts: this Customer is a KACustomer, this Order is a PaidOrder.</div>
+          </div>
+          <div class="kb-tbox-flow-arrow">→</div>
+          <div class="kb-tbox-flow-step">
+            <div class="kb-tbox-flow-num" style="background:#c96442;">3</div>
+            <div class="kb-tbox-flow-name">Business Rule fires</div>
+            <div class="kb-tbox-flow-body">Agent reads <code>R_CREDIT_019</code> → decides to escalate. Decision tagged with rule ID.</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#9a8e82;margin-top:10px;">
+          Every decision is bound to a Rule ID → bound to a VSM source row — this is what makes AI <b style="color:#c96442;">auditable</b>.
+        </div>""",
+        unsafe_allow_html=True)
+
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+
+    # 1.3 — Quick reference table
+    st.markdown('<div class="kb-sub-header">1.3 · Quick Reference — when to use which layer</div>',
+                unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class="kb-export-table-wrap">
+        <table class="kb-export-table">
+          <thead>
+            <tr>
+              <th style="width:12%;">Layer</th>
+              <th style="width:18%;">Answers</th>
+              <th style="width:24%;">When to add one</th>
+              <th style="width:24%;">When NOT to use it</th>
+              <th style="width:22%;">Storage Format</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b style="color:#c96442;">Business Rule</b></td>
+              <td>"What should I do?"</td>
+              <td>Workflow shows a decision diamond — the rule explains how to branch.</td>
+              <td>Don't use for data validation (use SHACL) or type assignment (use OWL).</td>
+              <td>Cypher · JSON</td>
+            </tr>
+            <tr>
+              <td><b style="color:#d4a853;">SHACL</b></td>
+              <td>"Is this data valid?"</td>
+              <td>A field is mandatory, has an enum, or has a numeric range.</td>
+              <td>Don't use to make decisions — only to reject bad data.</td>
+              <td>Turtle (.ttl)</td>
+            </tr>
+            <tr>
+              <td><b style="color:#7C9B6E;">OWL</b></td>
+              <td>"What type is this?"</td>
+              <td>Subclasses follow from properties — auto-classification saves manual tagging.</td>
+              <td>Don't use for procedural logic — only for class membership.</td>
+              <td>Turtle (.ttl)</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # ── TRANSITION — TBox → ABox ─────────────────────────────────────────────
+    st.markdown(
+        f"""<div class="kb-transition-banner">
+          <div class="kb-transition-left">
+            <div class="kb-transition-label">TBox defines the empty table</div>
+            <div class="kb-transition-code">
+              Customer class → fields: name, channel, creditLimit<br/>
+              SalesOrder class → fields: amount, creditState<br/>
+              Rule class → fields: condition, outcome, accountable
+            </div>
+          </div>
+          <div class="kb-transition-arrow">→</div>
+          <div class="kb-transition-right">
+            <div class="kb-transition-label">ABox fills in every row</div>
+            <div class="kb-transition-code">
+              屈臣氏 WX001, channel=KA, limit=200万<br/>
+              SO-0891, amount=128万, creditState=PendingCash<br/>
+              R_CREDIT_019, condition=PendingCash, outcome=escalate
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#9a8e82;text-align:center;margin-top:6px;">
+          Agent only queries ABox — TBox runs silently in the background to keep ABox clean, typed, and rule-governed.
+        </div>""",
+        unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # ── PART 2 · ABOX ────────────────────────────────────────────────────────
+    st.markdown(
+        f"""<div class="kb-part-banner kb-part-abox">
+          <div class="kb-part-num">PART 2 · ABox — Fill in the Instances</div>
+          <div class="kb-part-title">TBox defines what <b>can</b> exist. ABox is what <b>actually</b> exists — the customers, orders, and events Agent will query.</div>
+          <div class="kb-part-sub">
+            ABox is the real map — every node you see in the Knowledge Graph is an ABox instance.
+            Nodes are classified into 3 buckets (PEOPLE · ACTIONS · THINGS) and connected by
+            verbs (performs · applies to · triggered by). Agent walks these nodes and edges
+            to make every decision.
+          </div>
+        </div>""",
+        unsafe_allow_html=True,
+    )
+
+    st.markdown('<div class="kb-sub-header">2.1 · The 3 Buckets — every node fits exactly one</div>',
+                unsafe_allow_html=True)
+
     buckets = [
         {
             "num": "01", "name": "PEOPLE", "color": SAGE_HEX, "bg": "#EEF2EC",
@@ -1009,8 +1194,7 @@ def _render_design_principles():
 
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-    # Connecting verbs
-    st.markdown('<div class="kb-sub-header">A.2 · Connecting Verbs — how buckets link</div>', unsafe_allow_html=True)
+    st.markdown('<div class="kb-sub-header">2.2 · Connecting Verbs — how nodes link</div>', unsafe_allow_html=True)
     verb_data = [
         ("performs",     "PEOPLE → ACTIONS", SAGE_HEX,  "PROV-O.wasAssociatedWith"),
         ("applies to",   "ACTIONS → THINGS", LILAC_HEX, "REA.Duality"),
@@ -1031,8 +1215,7 @@ def _render_design_principles():
 
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-    # Mini KG example
-    st.markdown('<div class="kb-sub-header">A.3 · Mini Example — one sentence in the Knowledge Graph</div>', unsafe_allow_html=True)
+    st.markdown('<div class="kb-sub-header">2.3 · Mini Example — Agent walking the ABox</div>', unsafe_allow_html=True)
     st.markdown(
         f"""<div class="kb-mini-kg">
           <span class="kb-kg-node" style="background:#EEF2EC;border:1.5px solid {SAGE_HEX};color:#1a1a1a;">Credit Officer<br/><small style="color:{SAGE_HEX};">«Role» · PEOPLE</small></span>
@@ -1041,172 +1224,12 @@ def _render_design_principles():
           <span class="kb-kg-arrow" style="color:{LILAC_HEX};">→ <em>applies to</em> →</span>
           <span class="kb-kg-node" style="background:#F5F0E6;border:1.5px solid {OLIVE_HEX};color:#1a1a1a;">Customer's Order<br/><small style="color:{OLIVE_HEX};">«Resource» · THINGS</small></span>
           <span class="kb-kg-arrow" style="color:{LILAC_HEX};">← <em>triggered by</em> ←</span>
-          <span class="kb-kg-node" style="background:#F5F0E6;border:1.5px solid {OLIVE_HEX};color:#1a1a1a;">Special Attn Tag<br/><small style="color:{OLIVE_HEX};">«Quality» · THINGS</small></span>
+          <span class="kb-kg-node" style="background:#F5F0E6;border:1.5px solid {OLIVE_HEX};color:#1a1a1a;">R_CREDIT_019<br/><small style="color:{OLIVE_HEX};">«Rule» · THINGS</small></span>
         </div>
         <div style="font-size:12px;color:#9a8e82;margin-top:8px;">
-          Read it aloud: "Credit Officer <em>performs</em> Apply-Credit-Block <em>on</em> the Customer's Order — <em>because of</em> the Special Attention tag."
+          Agent walks this path entirely in ABox.
+          R_CREDIT_019 is an ABox <b>Rule node</b> — its content (condition / outcome) was defined by TBox, but the node itself lives in ABox and is queried directly.
         </div>""", unsafe_allow_html=True)
-
-    st.markdown("---")
-
-    # ── PART B · TBOX ────────────────────────────────────────────────────────
-    st.markdown(
-        f"""<div class="kb-part-banner kb-part-tbox">
-          <div class="kb-part-num">PART B</div>
-          <div class="kb-part-title">TBox — the <b>rules</b> that govern the instances</div>
-          <div class="kb-part-sub">
-            ABox tells you what exists. TBox tells you what the agent should <b>do</b>, what's
-            <b>valid</b>, and what <b>type</b> things really are. Without TBox, the workflow is a
-            map without traffic laws — the agent knows the roads but doesn't know when to stop.
-          </div>
-        </div>""",
-        unsafe_allow_html=True,
-    )
-
-    st.markdown('<div class="kb-sub-header">B.1 · The 3 Rule Layers — each answers a different question</div>',
-                unsafe_allow_html=True)
-
-    # Three TBox layer cards
-    tbox_layers = [
-        {
-            "num": "01", "name": "BUSINESS RULES", "icon": "▸",
-            "color": "#c96442", "bg": "#fff5ef",
-            "question": "What should the agent DO?",
-            "format": "IF [condition] THEN [outcome]",
-            "example_id": "R_CREDIT_019",
-            "example": "WHEN creditState = PendingCash → escalate to Credit Manager (deadline: ship-time − 30 min)",
-            "writer": "Business stakeholders (KAM / Credit Team / Finance)",
-            "lives_in": "Neo4j :Rule nodes  ·  exported as <code>.cypher</code> + <code>.json</code>",
-            "when_runs": "Agent reads the rule when it hits a decision point in the workflow.",
-        },
-        {
-            "num": "02", "name": "SHACL CONSTRAINTS", "icon": "⚠",
-            "color": "#d4a853", "bg": "#fdf7e8",
-            "question": "Is this data even VALID?",
-            "format": "APPLIES TO [class] · MUST HAVE [property] · ELSE [error]",
-            "example_id": "SH_001",
-            "example": "Every SalesOrder must have creditState ∈ { Cleared, PendingCash, Blocked }",
-            "writer": "Ontology engineer (writes constraints once, KB enforces forever)",
-            "lives_in": "RDF Turtle file  ·  exported as <code>.ttl</code>",
-            "when_runs": "Continuously, on every data write — invalid data never enters the KB.",
-        },
-        {
-            "num": "03", "name": "OWL INFERENCES", "icon": "◇",
-            "color": "#7C9B6E", "bg": "#eef2ec",
-            "question": "What TYPE of thing is this?",
-            "format": "ClassA ≡ ClassB ⊓ (property = value)",
-            "example_id": "OWL_001",
-            "example": "Any Customer with channel = 'KA' is automatically a KACustomer — no manual tagging",
-            "writer": "Ontology engineer (defines class once, KB infers membership)",
-            "lives_in": "RDF Turtle file  ·  exported as <code>.ttl</code>",
-            "when_runs": "Continuously, on every data read — agent always sees the inferred type.",
-        },
-    ]
-
-    layer_cols = st.columns(3)
-    for col, L in zip(layer_cols, tbox_layers):
-        with col:
-            st.markdown(
-                f"""
-                <div class="kb-tbox-pp-card" style="border-top:4px solid {L['color']};background:{L['bg']};">
-                  <div class="kb-tbox-pp-head">
-                    <span class="kb-tbox-pp-icon" style="color:{L['color']};">{L['icon']}</span>
-                    <span class="kb-tbox-pp-num" style="color:{L['color']};">{L['num']}</span>
-                    <span class="kb-tbox-pp-name" style="color:{L['color']};">{L['name']}</span>
-                  </div>
-                  <div class="kb-tbox-pp-question">"{L['question']}"</div>
-
-                  <div class="kb-tbox-pp-row-label">FORMAT</div>
-                  <div class="kb-tbox-pp-format">{L['format']}</div>
-
-                  <div class="kb-tbox-pp-row-label">EXAMPLE &nbsp;<code>{L['example_id']}</code></div>
-                  <div class="kb-tbox-pp-example">{L['example']}</div>
-
-                  <div class="kb-tbox-pp-row-label">WRITTEN BY</div>
-                  <div class="kb-tbox-pp-meta">{L['writer']}</div>
-
-                  <div class="kb-tbox-pp-row-label">LIVES IN</div>
-                  <div class="kb-tbox-pp-meta">{L['lives_in']}</div>
-
-                  <div class="kb-tbox-pp-row-label">WHEN IT RUNS</div>
-                  <div class="kb-tbox-pp-meta">{L['when_runs']}</div>
-                </div>
-                """, unsafe_allow_html=True)
-
-    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-
-    # B.2 — Execution order
-    st.markdown('<div class="kb-sub-header">B.2 · Execution Order — how the 3 layers fire together</div>',
-                unsafe_allow_html=True)
-    st.markdown(
-        f"""<div class="kb-tbox-flow">
-          <div class="kb-tbox-flow-step">
-            <div class="kb-tbox-flow-num" style="background:#d4a853;">1</div>
-            <div class="kb-tbox-flow-name">SHACL gate</div>
-            <div class="kb-tbox-flow-body">Data hits the KB. If it violates a shape, it's rejected — agent never even sees it.</div>
-          </div>
-          <div class="kb-tbox-flow-arrow">→</div>
-          <div class="kb-tbox-flow-step">
-            <div class="kb-tbox-flow-num" style="background:#7C9B6E;">2</div>
-            <div class="kb-tbox-flow-name">OWL classify</div>
-            <div class="kb-tbox-flow-body">Reasoner runs. New facts: this Customer is a KACustomer, this Order is a PaidOrder.</div>
-          </div>
-          <div class="kb-tbox-flow-arrow">→</div>
-          <div class="kb-tbox-flow-step">
-            <div class="kb-tbox-flow-num" style="background:#c96442;">3</div>
-            <div class="kb-tbox-flow-name">Business Rule fires</div>
-            <div class="kb-tbox-flow-body">Agent reads <code>R_CREDIT_019</code> → decides to escalate. Decision tagged with rule ID.</div>
-          </div>
-        </div>
-        <div style="font-size:12px;color:#9a8e82;margin-top:10px;">
-          Every decision is bound to a rule ID, which is bound to a VSM source row — this is what makes the AI <b style="color:#c96442;">auditable</b>.
-        </div>""",
-        unsafe_allow_html=True)
-
-    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-
-    # B.3 — Comparison table
-    st.markdown('<div class="kb-sub-header">B.3 · Quick Reference — when to use which</div>',
-                unsafe_allow_html=True)
-    st.markdown(
-        f"""
-        <div class="kb-export-table-wrap">
-        <table class="kb-export-table">
-          <thead>
-            <tr>
-              <th style="width:12%;">Layer</th>
-              <th style="width:18%;">Answers</th>
-              <th style="width:24%;">When to add one</th>
-              <th style="width:24%;">When NOT to use it</th>
-              <th style="width:22%;">Storage Format</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><b style="color:#c96442;">Business Rule</b></td>
-              <td>"What should I do?"</td>
-              <td>Workflow shows a decision diamond — the rule explains how to branch.</td>
-              <td>Don't use for data validation (use SHACL) or type assignment (use OWL).</td>
-              <td>Cypher · JSON</td>
-            </tr>
-            <tr>
-              <td><b style="color:#d4a853;">SHACL</b></td>
-              <td>"Is this data valid?"</td>
-              <td>A field is mandatory, has an enum, or has a numeric range. Audit requires a hard gate.</td>
-              <td>Don't use to make decisions — only to reject bad data.</td>
-              <td>Turtle (.ttl)</td>
-            </tr>
-            <tr>
-              <td><b style="color:#7C9B6E;">OWL</b></td>
-              <td>"What type is this?"</td>
-              <td>The same class appears under multiple names; subclasses follow from properties.</td>
-              <td>Don't use for procedural logic — only for class membership.</td>
-              <td>Turtle (.ttl)</td>
-            </tr>
-          </tbody>
-        </table>
-        </div>
-        """, unsafe_allow_html=True)
 
     st.markdown("---")
 
@@ -1217,11 +1240,12 @@ def _render_design_principles():
           <div class="kb-closing-body">
             When the agent decides to block an order, it doesn't just say "blocked." It says:
             <br/><br/>
-            <code style="color:#c96442;">Order SO-2026-0891 blocked by rule R_CREDIT_019 (source: VSM-OV-CREDIT-07)</code>
+            <code style="color:#d4a853;">Order SO-2026-0891 blocked by rule R_CREDIT_019 (source: VSM-OV-CREDIT-07)</code>
             <br/><br/>
-            That single line traces back through <b>ABox</b> (the order instance), <b>TBox Business Rule</b> (the IF/THEN),
-            <b>SHACL</b> (the constraint that confirmed the data is valid), and <b>OWL</b> (the inference that classified
-            the customer as KA). Click the rule ID → see the VSM row → see who wrote it, when, and why.
+            Agent queried <b>ABox</b> for the order and the Rule node. TBox's SHACL had already validated
+            the data before it entered. TBox's OWL had already classified the customer as KACustomer.
+            Every layer left a traceable fingerprint — click the Rule ID → see the VSM row → see who
+            wrote it, when, and why.
             <br/><br/>
             <b>This is what neither pure LLM nor Vector RAG can give you.</b>
           </div>
@@ -1332,7 +1356,7 @@ def _render_step0():
 # ── STEP 1 — EXTRACT 3 BUCKETS ────────────────────────────────────────────────
 
 def _render_step1():
-    st.markdown('<div class="kb-step-title">Step 1 · Extract the 3 Buckets (ABox)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="kb-step-title">Step 1 · Extract the 3 Buckets</div>', unsafe_allow_html=True)
     st.caption("Review and edit the auto-extracted PEOPLE · ACTIONS · THINGS. All fields are editable.")
 
     src_col, main_col = st.columns([1, 3])
@@ -2016,7 +2040,7 @@ sim.on('tick', function() {
 
 
 def _render_step2():
-    st.markdown('<div class="kb-step-title">Step 2 · Structure the ABox List (Workflow &amp; Relations)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="kb-step-title">Step 2 · Structure the Workflow &amp; Relations</div>', unsafe_allow_html=True)
     st.caption("Review the workflow and the Ontology schema. Confirm to generate Slide 2.")
 
     # ── 1. Auto-Drawn Workflow Diagram ────────────────────────────────────
@@ -2190,7 +2214,7 @@ def _render_rule_card(rule: dict, layer: str, idx: int) -> bool:
 
 
 def _render_step3():
-    st.markdown('<div class="kb-step-title">Step 3 · Define the Rules (Tbox)</div>',
+    st.markdown('<div class="kb-step-title">Step 3 · Extract &amp; Define the Rules</div>',
                 unsafe_allow_html=True)
     st.caption(
         "The workflow only shows the happy path. Real intelligence lives in the rules. "

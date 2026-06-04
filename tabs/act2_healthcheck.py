@@ -18,7 +18,7 @@ from components.scenario_design import render_scenario_design
 
 def render():
     # ── Scenario design (opening narrative — read this BEFORE the demo) ───
-    render_scenario_design(ACT2_SCENARIO_DESIGN, header="SCENARIO DESIGN · ACT 2")
+    render_scenario_design(ACT2_SCENARIO_DESIGN, header="SCENARIO DESIGN · ACT 2 — KB HEALTH CHECK")
     st.markdown("---")
 
     # ── Section header ───────────────────────────────────────────────────
@@ -33,11 +33,11 @@ def render():
             <span class="ct-badge ct-badge-info">v2.3.1 ACTIVE</span>
           </div>
           <div style="font-size:18px; font-weight:700; color:var(--text-main); margin-bottom:6px;">
-            导入新合同 — 知识库 Health Check
+            Import New Data Points — Knowledge Base Health Check
           </div>
           <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">
-            将新合同导入知识库后，系统自动检测规则冲突和实体别名不一致，
-            人工确认后知识库版本自动升级。
+            When a process change introduces new data points, the Dynamic KB detects conflicts automatically,
+            routes each one to a human reviewer, and only upgrades the KB version after every decision is approved.
           </div>
         </div>
         """,
@@ -46,14 +46,14 @@ def render():
 
     # ── File uploader ─────────────────────────────────────────────────────
     uploaded = st.file_uploader(
-        "拖拽或点击上传合同 PDF",
+        "Drag and drop or click to upload a contract PDF",
         type=["pdf"],
-        help="演示中请上传 data/mock_contract.pdf",
+        help="For the demo, please upload data/mock_contract.pdf",
     )
 
     col_upload, col_mock = st.columns([3, 1])
     with col_mock:
-        use_mock = st.button("📄  使用 Mock 合同", key="act2_mock_btn", use_container_width=True)
+        use_mock = st.button("📄  Use Mock Contract", key="act2_mock_btn", use_container_width=True)
 
     if use_mock:
         st.session_state["act2_use_mock"] = True
@@ -84,7 +84,7 @@ def render():
                 <div style="font-weight:700; font-size:13px; color:var(--text-main);">{filename}</div>
                 <div style="color:var(--text-muted); font-size:11px; letter-spacing:0.8px;
                             text-transform:uppercase; margin-top:2px;">
-                  Document staged · Awaiting health check
+                  Document Staged · Awaiting Health Check
                 </div>
               </div>
               <span class="ct-badge ct-badge-info">QUEUED</span>
@@ -96,14 +96,14 @@ def render():
     col_check, col_reset = st.columns([2, 1])
     with col_check:
         check_clicked = st.button(
-            "🔍  开始 Health Check",
+            "🔍  Run Health Check",
             key="act2_check_btn",
             type="primary",
             use_container_width=True,
             disabled=(not filename) or st.session_state.get("act2_running", False),
         )
     with col_reset:
-        if st.button("↺  重置", key="act2_reset_btn", use_container_width=True):
+        if st.button("↺  Reset", key="act2_reset_btn", use_container_width=True):
             for key in ["act2_done", "act2_running", "act2_use_mock", "act2_filename",
                         "act2_confirmed", "act2_resolution"]:
                 st.session_state.pop(key, None)
@@ -139,7 +139,7 @@ def render():
         st.markdown(
             "<div style='font-size:13px; font-weight:700; letter-spacing:1.5px; "
             "text-transform:uppercase; color:var(--text-main); margin:18px 0 12px 0;'>"
-            "🔍  Health Check Results</div>",
+            "🔍  HEALTH CHECK RESULTS</div>",
             unsafe_allow_html=True,
         )
 
@@ -154,7 +154,7 @@ def render():
               <div class="kpi-card" style="--accent: var(--accent-orange);">
                 <div class="kpi-label">Pending Review</div>
                 <div class="kpi-value" style="color:var(--accent-orange);">{pending}</div>
-                <div class="kpi-sub">Conflict + Alias items</div>
+                <div class="kpi-sub">Conflict &amp; alias items</div>
               </div>
               <div class="kpi-card">
                 <div class="kpi-label">Passed</div>
@@ -210,7 +210,7 @@ def render():
                     f'<div style="background:rgba(91,141,239,0.08); border-left:2px solid var(--accent-blue); '
                     f'padding:8px 12px; border-radius:3px;">'
                     f'<div style="font-size:10px; color:var(--text-muted); letter-spacing:1px; '
-                    f'text-transform:uppercase; margin-bottom:4px;">EXISTING KB</div>'
+                    f'text-transform:uppercase; margin-bottom:4px;">CURRENT KB</div>'
                     f'<div style="font-size:13px; color:var(--text-main);">{conflict["existing_rule"]}</div>'
                     f'</div>'
                     f'</div>'
@@ -243,7 +243,7 @@ def render():
                             st.rerun()
 
         # Pass items
-        with st.expander(f"✅  PASSED CLAUSES ({len(ACT2_PASSES)})", expanded=False):
+        with st.expander(f"✅  PASSED CLAUSES — {len(ACT2_PASSES)} items", expanded=False):
             for p in ACT2_PASSES:
                 st.markdown(
                     f"<p style='font-size:13px; margin:6px 0; color:var(--text-main);'>{p}</p>",
@@ -253,7 +253,7 @@ def render():
         # All confirmed → version update
         if all_confirmed and not st.session_state.get("act2_confirmed", False):
             st.markdown("---")
-            if st.button("✅  全部确认 — 更新知识库版本",
+            if st.button("✅  Confirm All — Upgrade Knowledge Base Version",
                          key="act2_confirm_all_btn",
                          type="primary", use_container_width=True):
                 st.session_state["act2_confirmed"] = True
@@ -271,7 +271,7 @@ def _render_version_update():
             f"""
             <div class="ct-card" style="text-align:center; opacity:0.6;">
               <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
-                          color:var(--text-muted); margin-bottom:8px;">Previous Version</div>
+                          color:var(--text-muted); margin-bottom:8px;">PREVIOUS VERSION</div>
               <div style="font-size:30px; font-weight:800; color:var(--text-muted);
                           font-family:'SF Mono', monospace;">
                 {ACT2_VERSION_BEFORE}
@@ -302,7 +302,7 @@ def _render_version_update():
             ">
               <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
                           color:var(--accent-green); margin-bottom:8px; font-weight:700;">
-                ✅ Current Version
+                ✅ CURRENT VERSION
               </div>
               <div style="font-size:30px; font-weight:800; color:var(--accent-green);
                           font-family:'SF Mono', monospace;">
@@ -323,12 +323,13 @@ def _render_version_update():
         ">
           <div style="font-size:13px; font-weight:700; color:var(--accent-green);
                       letter-spacing:1px; text-transform:uppercase; margin-bottom:8px;">
-            🎉 Knowledge Base Updated
+            🎉 Knowledge Base Updated — Human Review Complete
           </div>
           <div style="font-size:13px; color:var(--text-main); line-height:1.7;">
-            知识库已更新至 <b>{ACT2_VERSION_AFTER}</b>。
-            从现在起，AI 知道 <b>Watson's China = 屈臣氏 WX001</b>，
-            且 <b>Net 45 例外条款</b>已备案。下次遇到相同场景，AI 将直接应用新规则。
+            All conflicts resolved by a human reviewer. Dynamic KB promoted to <b>{ACT2_VERSION_AFTER}</b>.<br>
+            <b>Watson's China</b> is now registered as an alias for <b>Watsons WX001</b>,
+            and the <b>Net 45 exception</b> is on record with its approval audit trail.
+            Every future order that hits this scenario will be handled consistently — no manual lookup required.
           </div>
         </div>
         """,
@@ -340,15 +341,15 @@ def _render_version_update():
         <div class="ct-card" style="margin-top:14px;">
           <div style="font-size:11px; font-weight:700; color:var(--text-muted);
                       letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px;">
-            Changelog
+            CHANGELOG
           </div>
           <div style="font-size:12px; color:var(--text-main); line-height:1.8;">
-            · 实体别名注册: <code style="background:rgba(255,179,0,0.15); padding:2px 6px;
+            · Entity alias registered: <code style="background:rgba(255,179,0,0.15); padding:2px 6px;
               border-radius:3px; color:var(--accent-yellow);">Watson's China</code>
               → <code style="background:rgba(76,175,80,0.15); padding:2px 6px; border-radius:3px;
-              color:var(--accent-green);">屈臣氏 WX001</code><br>
-            · 合同例外备案: <b style="color:var(--accent-orange);">Net 45</b>（本协议框架内适用，不覆盖 R-CONTRACT-007 全局规则）<br>
-            · 影响订单重新评估: SO-2026-0892、SO-2026-0894、SO-2026-0901
+              color:var(--accent-green);">Watsons WX001</code><br>
+            · Contract exception filed: <b style="color:var(--accent-orange);">Net 45</b> (applies within this agreement only; does not override global rule R-CONTRACT-007)<br>
+            · Orders flagged for re-evaluation: SO-2026-0892, SO-2026-0894, SO-2026-0901
           </div>
         </div>
         """,

@@ -71,7 +71,7 @@ def _capability_block(block):
 
 def _vs_block(block):
     def _row_color(method):
-        if "Ontology" in method:
+        if "Dynamic Knowledge Base" in method:
             return "var(--accent-green)", "rgba(76,175,80,0.10)"
         if "GraphRAG" in method or "Vector" in method:
             return "var(--accent-yellow)", "rgba(255,179,0,0.06)"
@@ -114,7 +114,7 @@ def render_scenario_design(design: dict, *, header: str = "SCENARIO DESIGN"):
             f'─── {header} ───'
             '</div>'
             '<div style="font-size:18px; font-weight:700; color:var(--text-main); margin-top:6px;">'
-            '场景设计说明 — 为什么这个 Demo 能说明本体平台的价值'
+            'Scenario Design — Why This Demo Demonstrates the Value of a Dynamic Knowledge Base'
             '</div>'
             '</div>'
         ),

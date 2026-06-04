@@ -342,16 +342,16 @@ RULE_DEFINITIONS = {
 # ACT 2 — Knowledge Base Health Check
 # ---------------------------------------------------------------------------
 
-ACT2_UPLOAD_FILENAME = "屈臣氏_合同_2026_更新版.pdf"
+ACT2_UPLOAD_FILENAME = "Watsons_China_Contract_2026_Update.pdf"
 
 ACT2_PROGRESS_MESSAGES = [
-    (10, "📄 解析合同 PDF..."),
-    (25, "🔍 提取关键条款..."),
-    (40, "🧩 实体识别与标准化..."),
-    (55, "⚖️  对比现有知识库规则..."),
-    (70, "🔗 检测概念别名一致性..."),
-    (85, "📊 生成检测报告..."),
-    (100, "✅ 检测完成"),
+    (10, "📄 Parsing contract PDF..."),
+    (25, "🔍 Extracting key clauses..."),
+    (40, "🧩 Entity recognition & normalization..."),
+    (55, "⚖️  Comparing against existing KB rules..."),
+    (70, "🔗 Detecting entity alias inconsistencies..."),
+    (85, "📊 Generating health check report..."),
+    (100, "✅ Health check complete"),
 ]
 
 ACT2_CONFLICTS = [
@@ -359,28 +359,28 @@ ACT2_CONFLICTS = [
         "id": "CONFLICT-001",
         "type": "rule_conflict",
         "severity": "warning",
-        "title": "规则冲突 — 付款账期",
-        "new_value": "新合同条款: **Net 45**",
-        "existing_rule": "现有规则 `R-CONTRACT-007`: KA 客户最低 **Net 60**",
-        "impact": "影响 3 张待处理订单（SO-2026-0892、SO-2026-0894、SO-2026-0901）",
-        "actions": ["确认例外（本次合同适用）", "退回修改（要求调整为 Net 60）"],
+        "title": "Rule Conflict — Payment Terms",
+        "new_value": "Incoming clause: **Net 45**",
+        "existing_rule": "Existing rule `R-CONTRACT-007`: KA customers minimum **Net 60**",
+        "impact": "Affects 3 pending orders (SO-2026-0892, SO-2026-0894, SO-2026-0901)",
+        "actions": ["Approve Exception (apply to this contract)", "Reject & Request Net 60"],
     },
     {
         "id": "CONFLICT-002",
         "type": "alias_conflict",
         "severity": "question",
-        "title": "待确认实体 — 客户名称别名",
-        "new_value": "合同签署方: **Watson's China**",
-        "existing_rule": "知识库现有实体: 屈臣氏 WX001（相似度 **94%**）",
-        "impact": "如为同一实体，历史信用记录、合同条款将自动关联",
-        "actions": ["确认为同一实体（屈臣氏 WX001）", "新建独立实体"],
+        "title": "Unresolved Entity — Customer Name Alias",
+        "new_value": "Contract signatory: **Watson's China**",
+        "existing_rule": "Existing KB entity: Watsons WX001 (similarity **94%**)",
+        "impact": "If same entity, credit history and contract terms will be auto-linked",
+        "actions": ["Confirm as same entity (Watsons WX001)", "Create as new entity"],
     },
 ]
 
 ACT2_PASSES = [
-    "✅ 定价条款 — 与现有价格协议一致，无冲突",
-    "✅ 交货条款 — DAP 上海仓，符合 KA 标准配置",
-    "✅ 退货条款 — 30日无理由退货，与 R-RETURN-003 一致",
+    "✅ Pricing Terms — consistent with existing price agreement, no conflict",
+    "✅ Delivery Terms — DAP Shanghai warehouse, meets KA standard configuration",
+    "✅ Return Policy — 30-day no-reason return, aligned with R-RETURN-003",
 ]
 
 ACT2_VERSION_BEFORE = "v2.3.1"
@@ -388,77 +388,80 @@ ACT2_VERSION_AFTER = "v2.4.0"
 
 ACT2_SCENARIO_DESIGN = {
     "pain_points": {
-        "title": "为什么需要自检",
-        "subtitle": "BUSINESS PAIN · 文档变更频繁",
+        "title": "Keeping the KB in Sync with Reality",
+        "subtitle": "BUSINESS PAIN · Process Changes Are Constant",
         "summary": (
-            "知识库不是一次建好的静态产物，而是随业务持续演进的活资产。合同、价格、规则的"
-            "滚动更新是常态，但传统流程里冲突往往要到下单环节才被暴露，造成阻塞放大。"
-            "这个场景检验的是 — 知识库能否在新内容进入时<b>立即检测冲突、给出影响面、"
-            "并以可审计方式合入新版本</b>，这是「自演进」的最低门槛。"
+            "Business processes change constantly — new contracts, revised pricing rules, updated routing logic. "
+            "But a knowledge base that drifts from reality becomes a liability, not an asset. "
+            "The challenge is not just ingesting new information; it is doing so <b>safely, with human review "
+            "at every conflict point, and with a full audit trail</b>. "
+            "This scenario demonstrates how a Dynamic Knowledge Base handles a process change: "
+            "flag conflicts automatically, route each one to a human decision, and only promote the update "
+            "after explicit approval."
         ),
         "items": [
             {
                 "metric": "200+",
-                "label": "/年合同更新",
-                "detail": "KA / 经销商 / Family Sales 合同滚动修订",
+                "label": "Process Changes / Year",
+                "detail": "Contracts, pricing rules, and routing logic revised continuously",
             },
             {
                 "metric": "≈ 12%",
-                "label": "更新含规则冲突",
-                "detail": "账期 / 退货 / 价格阶梯条款最常见",
+                "label": "Changes Create Conflicts",
+                "detail": "Payment terms, return policies, and customer aliases are most common",
             },
             {
-                "metric": "T+14 天",
-                "label": "传统人工排查",
-                "detail": "冲突往往在下单阶段才被发现",
+                "metric": "T+14 Days",
+                "label": "Traditional Lag to Detect",
+                "detail": "Conflicts surface at order entry — long after the process changed",
             },
         ],
     },
     "ontology_capability": {
-        "title": "知识库自己校验自己",
-        "subtitle": "ONTOLOGY CAPABILITY · Self-Audit",
+        "title": "Human-in-the-Loop KB Update Flow",
+        "subtitle": "DYNAMIC KB · Controlled Change Management",
         "items": [
             {
-                "tag": "SHACL 形状约束",
-                "detail": "新条款必须满足 KA 类客户的最低账期约束，否则触发 violation",
+                "tag": "Conflict Detection on Ingestion",
+                "detail": "New data points are validated against existing rules the moment they arrive — conflicts surface immediately, not at order entry",
             },
             {
-                "tag": "实体别名候选生成",
-                "detail": "Watson's China 通过字符串 + 业务上下文（合同号、税号）匹配到 WX001",
+                "tag": "Human Review Gate",
+                "detail": "Every conflict is routed to a named reviewer with full context: what changed, what rule it breaks, and which orders are affected",
             },
             {
-                "tag": "影响面回算",
-                "detail": "规则一旦变更，自动列出 dependent SO / KA / 已生效订单",
+                "tag": "Impact Blast-Radius Calculation",
+                "detail": "Before any decision is made, the system shows exactly which open orders, accounts, and downstream rules would be affected",
             },
             {
-                "tag": "版本化语义层",
-                "detail": "v2.3.1 → v2.4.0 — 变更可 diff、可回滚、可审计",
+                "tag": "Versioned & Auditable Updates",
+                "detail": "v2.3.1 → v2.4.0 — the KB only advances after every conflict is resolved; every change is diffable and rollback-able",
             },
         ],
     },
     "vs_other": {
-        "title": "传统方式 vs 本体平台",
-        "subtitle": "WHY NOT MANUAL · 不是简单 OCR + 关键词",
+        "title": "Traditional Methods vs. Dynamic Knowledge Base",
+        "subtitle": "WHY NOT STATIC · The Gap Between Storage and Governance",
         "items": [
             {
-                "method": "人工审查",
-                "weakness": "依赖审查者经验，跨条款冲突容易漏",
-                "verdict": "❌ T+14d、依赖人",
+                "method": "Manual Review",
+                "weakness": "Reviewer must recall all existing rules; cross-clause conflicts are routinely missed",
+                "verdict": "❌ T+14d, error-prone",
             },
             {
-                "method": "关键词扫描",
-                "weakness": "只能找「Net 60」这种字符串，找不到「30 天月结」语义等价",
-                "verdict": "⚠ 高漏报",
+                "method": "Static Document Store",
+                "weakness": "New version overwrites old — no conflict detection, no audit trail, no rollback",
+                "verdict": "⚠ No governance",
             },
             {
-                "method": "Vector RAG / GraphRAG",
-                "weakness": "可以「找到相似条款」，但不会触发约束 violation",
-                "verdict": "⚠ 检索 ≠ 校验",
+                "method": "GraphRAG / Vector RAG",
+                "weakness": "Excellent at retrieval, but cannot validate constraints or gate updates behind human approval",
+                "verdict": "⚠ Retrieval ≠ Governance",
             },
             {
-                "method": "Ontology + SHACL",
-                "weakness": "条款 → 类型化属性 → 约束求值 → 违规结果",
-                "verdict": "✅ T+0、可重放",
+                "method": "Dynamic Knowledge Base",
+                "weakness": "Detects conflicts on ingestion, computes blast radius, routes to human reviewer, version-locks until approved",
+                "verdict": "✅ T+0, human-gated",
             },
         ],
     },
